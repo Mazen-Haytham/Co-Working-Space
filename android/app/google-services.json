@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "424581035238",
+    "project_id": "co-working-space-4fc57",
+    "storage_bucket": "co-working-space-4fc57.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:424581035238:android:4c2114ec9224456b99b727",
+        "android_client_info": {
+          "package_name": "com.example.co_working_space"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJP5P-DPFliUPKt8JFBGw6mm4489rCotQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
