@@ -60,17 +60,15 @@ class VenueRepository {
   // the Firestore data changes — without the user refreshing manually.
   // ---------------------------------------------------------------------------
 
-  /// Returns a stream that emits a new list of venues whenever
-  /// any venue document is added, modified, or deleted in Firestore.
+  /// Returns a stream of document changes whenever any venue document
+  /// is added, modified, or deleted in Firestore.
   ///
-  /// .snapshots() opens a persistent connection to Firestore.
-  /// .map() converts each raw snapshot into our typed List<Venue>.
-  ///
-  /// Important: the Cubit that listens to this stream must cancel the
-  /// subscription in its close() method to prevent memory leaks.
-  Stream<List<Venue>> venuesStream() {
+  /// Uses Firestore's [.snapshots()] and maps each snapshot to its [docChanges],
+  /// allowing the listening Cubit to process only added, modified, or removed
+  /// documents rather than rebuilding the full list from scratch on every change.
+  Stream<List<DocumentChange<Map<String, dynamic>>>> venuesStream() {
     return _col.snapshots().map(
-          (snap) => snap.docs.map(Venue.fromDoc).toList(),
+          (snap) => snap.docChanges,
         );
   }
 }

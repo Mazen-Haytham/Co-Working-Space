@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/models/venue.dart';
 import '../data/repositories/venue_repository.dart';
@@ -11,8 +12,9 @@ import 'venue_state.dart';
 class VenueCubit extends Cubit<VenueState> {
   final VenueRepository _venueRepository;
 
-  /// Active subscription for real-time venue updates.
-  StreamSubscription<List<Venue>>? _venuesSubscription;
+  /// Active subscription for real-time venue document changes.
+  StreamSubscription<List<DocumentChange<Map<String, dynamic>>>>?
+      _venuesSubscription;
 
   VenueCubit(this._venueRepository) : super(const VenueState());
 
@@ -33,15 +35,59 @@ class VenueCubit extends Cubit<VenueState> {
     }
   }
 
-  /// Subscribes to real-time venue changes from Firestore.
+  /// Subscribes to real-time venue changes from Firestore using [docChanges].
   ///
-  /// Emits new states automatically whenever documents in 'venues' change.
+  /// - The initial snapshot receives all existing documents as [DocumentChangeType.added]
+  ///   and populates the complete initial list.
+  /// - Subsequent snapshots process only the changed documents:
+  ///   * [DocumentChangeType.added]: appends new venue.
+  ///   * [DocumentChangeType.modified]: replaces the modified venue matching by ID.
+  ///   * [DocumentChangeType.removed]: removes the venue matching by ID.
+  /// - Unchanged venue objects are preserved in memory without re-parsing.
   void watchVenues() {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     _venuesSubscription?.cancel();
+
+    bool isInitialSnapshot = true;
+
     _venuesSubscription = _venueRepository.venuesStream().listen(
-      (venues) {
-        emit(state.copyWith(isLoading: false, venues: venues));
+      (docChanges) {
+        // On the initial snapshot, start with a fresh list to reflect current Firestore state.
+        // On subsequent snapshots, apply changes to a copy of the existing state list.
+        final List<Venue> updatedVenues = isInitialSnapshot
+            ? []
+            : List<Venue>.from(state.venues);
+        isInitialSnapshot = false;
+
+        for (final change in docChanges) {
+          final venue = Venue.fromDoc(change.doc);
+
+          switch (change.type) {
+            case DocumentChangeType.added:
+              final index = updatedVenues.indexWhere((v) => v.id == venue.id);
+              if (index == -1) {
+                updatedVenues.add(venue);
+              } else {
+                updatedVenues[index] = venue;
+              }
+              break;
+
+            case DocumentChangeType.modified:
+              final index = updatedVenues.indexWhere((v) => v.id == venue.id);
+              if (index != -1) {
+                updatedVenues[index] = venue;
+              } else {
+                updatedVenues.add(venue);
+              }
+              break;
+
+            case DocumentChangeType.removed:
+              updatedVenues.removeWhere((v) => v.id == venue.id);
+              break;
+          }
+        }
+
+        emit(state.copyWith(isLoading: false, venues: updatedVenues));
       },
       onError: (error) {
         emit(state.copyWith(
