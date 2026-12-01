@@ -126,6 +126,82 @@ class VenueCubit extends Cubit<VenueState> {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // CREATE, UPDATE, DELETE OPERATIONS
+  // ---------------------------------------------------------------------------
+
+  /// Creates a new venue in Firestore and adds it to the local state list.
+  Future<void> createVenue(Venue venue) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final newId = await _venueRepository.create(venue);
+      final createdVenue = Venue(
+        id: newId,
+        name: venue.name,
+        description: venue.description,
+        imageUrl: venue.imageUrl,
+        categoryId: venue.categoryId,
+        latitude: venue.latitude,
+        longitude: venue.longitude,
+      );
+
+      final updatedList = List<Venue>.from(state.venues);
+      if (updatedList.indexWhere((v) => v.id == createdVenue.id) == -1) {
+        updatedList.add(createdVenue);
+      }
+
+      emit(state.copyWith(isLoading: false, venues: updatedList));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to create venue: $e',
+      ));
+    }
+  }
+
+  /// Updates an existing venue in Firestore and reflects the change locally.
+  Future<void> updateVenue(Venue venue) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      await _venueRepository.update(venue);
+
+      final updatedList = state.venues.map((v) {
+        return v.id == venue.id ? venue : v;
+      }).toList();
+
+      final updatedSelected =
+          state.selectedVenue?.id == venue.id ? venue : state.selectedVenue;
+
+      emit(state.copyWith(
+        isLoading: false,
+        venues: updatedList,
+        selectedVenue: updatedSelected,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to update venue: $e',
+      ));
+    }
+  }
+
+  /// Deletes a venue by its document ID and removes it from the local state list.
+  Future<void> deleteVenue(String id) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      await _venueRepository.delete(id);
+
+      final updatedList = state.venues.where((v) => v.id != id).toList();
+
+      emit(state.copyWith(isLoading: false, venues: updatedList));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to delete venue: $e',
+      ));
+    }
+  }
+
   @override
   Future<void> close() {
     // Cancel the Firestore stream subscription when Cubit is disposed to prevent memory leaks

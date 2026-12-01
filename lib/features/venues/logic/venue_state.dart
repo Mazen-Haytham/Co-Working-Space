@@ -39,7 +39,7 @@ class VenueState extends Equatable {
       venues: venues ?? this.venues,
       selectedVenue: selectedVenue ?? this.selectedVenue,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? errorMessage,
+      errorMessage: errorMessage ?? this.errorMessage,
     );
   }
 

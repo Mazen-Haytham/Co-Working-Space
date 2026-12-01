@@ -28,6 +28,16 @@ class VenueRepository {
       : _col = (firestore ?? FirebaseFirestore.instance).collection('venues');
 
   // ---------------------------------------------------------------------------
+  // CREATE
+  // ---------------------------------------------------------------------------
+
+  /// Creates a new venue document in Firestore and returns the generated ID.
+  Future<String> create(Venue venue) async {
+    final docRef = await _col.add(venue.toMap());
+    return docRef.id;
+  }
+
+  // ---------------------------------------------------------------------------
   // One-time reads (Future)
   // Use these when you need data once — for example, loading a detail screen.
   // ---------------------------------------------------------------------------
@@ -70,5 +80,23 @@ class VenueRepository {
     return _col.snapshots().map(
           (snap) => snap.docChanges,
         );
+  }
+
+  // ---------------------------------------------------------------------------
+  // UPDATE
+  // ---------------------------------------------------------------------------
+
+  /// Updates an existing venue document in Firestore using its document ID.
+  Future<void> update(Venue venue) async {
+    await _col.doc(venue.id).update(venue.toMap());
+  }
+
+  // ---------------------------------------------------------------------------
+  // DELETE
+  // ---------------------------------------------------------------------------
+
+  /// Deletes a venue document from Firestore by its document ID.
+  Future<void> delete(String id) async {
+    await _col.doc(id).delete();
   }
 }
