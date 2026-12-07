@@ -1,4 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../../core/services/cloudinary_service.dart';
 import '../models/venue.dart';
 
 /// Handles all Firestore communication for the 'venues' collection.
@@ -18,23 +20,49 @@ class VenueRepository {
   /// snapshot coming from this reference is already typed — no manual casting
   /// needed in fromDoc().
   final CollectionReference<Map<String, dynamic>> _col;
+  final CloudinaryService _cloudinaryService;
 
-  /// Constructor — FirebaseFirestore is injected so this class is testable.
+  /// Constructor — FirebaseFirestore and CloudinaryService are injected so this
+  /// class is testable.
   ///
-  /// If no Firestore instance is provided, we use the default singleton.
-  /// In production code you simply write: VenueRepository()
-  /// In tests you can pass a mock: VenueRepository(firestore: mockFirestore)
-  VenueRepository({FirebaseFirestore? firestore})
-      : _col = (firestore ?? FirebaseFirestore.instance).collection('venues');
+  /// If no instances are provided, defaults are used.
+  VenueRepository({
+    FirebaseFirestore? firestore,
+    CloudinaryService? cloudinaryService,
+  })  : _col = (firestore ?? FirebaseFirestore.instance).collection('venues'),
+        _cloudinaryService = cloudinaryService ?? CloudinaryService();
 
   // ---------------------------------------------------------------------------
   // CREATE
   // ---------------------------------------------------------------------------
 
-  /// Creates a new venue document in Firestore and returns the generated ID.
-  Future<String> create(Venue venue) async {
-    final docRef = await _col.add(venue.toMap());
-    return docRef.id;
+  /// Uploads [image] to Cloudinary and saves the new venue document in Firestore
+  /// inside a single Firestore transaction, returning the created [Venue].
+  ///
+  /// Note: Firestore transactions guarantee atomicity for Firestore writes,
+  /// though an external Cloudinary HTTP upload cannot be rolled back by Firestore
+  /// if the Firestore commit fails after upload succeeds.
+  Future<Venue> create(Venue venue, {required XFile image}) async {
+    final docRef = _col.doc();
+    late Venue createdVenue;
+
+    await _col.firestore.runTransaction((tx) async {
+      final imageUrl = await _cloudinaryService.uploadVenueImage(image);
+
+      createdVenue = Venue(
+        id: docRef.id,
+        name: venue.name,
+        description: venue.description,
+        imageUrl: imageUrl,
+        categoryId: venue.categoryId,
+        latitude: venue.latitude,
+        longitude: venue.longitude,
+      );
+
+      tx.set(docRef, createdVenue.toMap());
+    });
+
+    return createdVenue;
   }
 
   // ---------------------------------------------------------------------------
@@ -87,8 +115,26 @@ class VenueRepository {
   // ---------------------------------------------------------------------------
 
   /// Updates an existing venue document in Firestore using its document ID.
-  Future<void> update(Venue venue) async {
-    await _col.doc(venue.id).update(venue.toMap());
+  ///
+  /// If [newImage] is provided, uploads it to Cloudinary first and saves the
+  /// new secure URL on the venue document. Returns the updated [Venue].
+  Future<Venue> update(Venue venue, {XFile? newImage}) async {
+    final String imageUrl = newImage != null
+        ? await _cloudinaryService.uploadVenueImage(newImage)
+        : venue.imageUrl;
+
+    final updatedVenue = Venue(
+      id: venue.id,
+      name: venue.name,
+      description: venue.description,
+      imageUrl: imageUrl,
+      categoryId: venue.categoryId,
+      latitude: venue.latitude,
+      longitude: venue.longitude,
+    );
+
+    await _col.doc(updatedVenue.id).update(updatedVenue.toMap());
+    return updatedVenue;
   }
 
   // ---------------------------------------------------------------------------

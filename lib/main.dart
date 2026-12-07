@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'core/services/cloudinary_service.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
 import 'features/bookings/logic/booking_cubit.dart';
 import 'features/categories/data/repositories/category_repository.dart';
@@ -32,7 +33,9 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => VenueCubit(VenueRepository()),
+          create: (_) => VenueCubit(
+            VenueRepository(cloudinaryService: CloudinaryService()),
+          ),
         ),
         BlocProvider(
           create: (_) => CategoryCubit(CategoryRepository()),

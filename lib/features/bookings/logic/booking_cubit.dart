@@ -127,23 +127,49 @@ class BookingCubit extends Cubit<BookingState> {
     }
   }
 
+  /// Fetches all bookings for a specific venue.
+  Future<void> fetchBookingsByVenue(String venueId) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final bookings = await _bookingRepository.fetchBookingsByVenue(venueId);
+      emit(state.copyWith(isLoading: false, bookings: bookings));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to load venue bookings.',
+      ));
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // REAL-TIME STREAM (docChanges)
   // ---------------------------------------------------------------------------
 
   /// Subscribes to real-time booking changes for the current customer using
   /// Firestore `docChanges`.
-  ///
-  /// Unchanged [Booking] objects are preserved in memory; only added,
-  /// modified, or removed documents are processed.
   void watchCustomerBookings() {
+    _subscribeToBookingChanges(
+      _bookingRepository.customerBookingsChangesStream(),
+    );
+  }
+
+  /// Subscribes to real-time booking changes for [venueId] using Firestore
+  /// `docChanges`.
+  void watchVenueBookings(String venueId) {
+    _subscribeToBookingChanges(
+      _bookingRepository.venueBookingsChangesStream(venueId),
+    );
+  }
+
+  void _subscribeToBookingChanges(
+    Stream<List<DocumentChange<Map<String, dynamic>>>> stream,
+  ) {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     _bookingsSubscription?.cancel();
 
     bool isInitialSnapshot = true;
 
-    _bookingsSubscription =
-        _bookingRepository.customerBookingsChangesStream().listen(
+    _bookingsSubscription = stream.listen(
       (docChanges) {
         final List<Booking> updatedBookings = isInitialSnapshot
             ? []

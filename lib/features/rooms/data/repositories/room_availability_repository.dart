@@ -27,6 +27,30 @@ class RoomAvailabilityRepository {
     return RoomAvailability.fromDoc(doc);
   }
 
+  /// Fetches all availability documents for [roomId] on [date].
+  Future<List<RoomAvailability>> fetchAvailabilityForRoomDate({
+    required String roomId,
+    required DateTime date,
+  }) async {
+    final snap = await _col
+        .where('roomId', isEqualTo: roomId)
+        .where('date', isEqualTo: RoomAvailability.formatDate(date))
+        .get();
+    return snap.docs.map(RoomAvailability.fromDoc).toList();
+  }
+
+  /// Streams real-time availability documents for [roomId] on [date].
+  Stream<List<RoomAvailability>> watchAvailabilityForRoomDate({
+    required String roomId,
+    required DateTime date,
+  }) {
+    return _col
+        .where('roomId', isEqualTo: roomId)
+        .where('date', isEqualTo: RoomAvailability.formatDate(date))
+        .snapshots()
+        .map((snap) => snap.docs.map(RoomAvailability.fromDoc).toList());
+  }
+
   /// Atomically checks seat capacity and increments `bookedSeats` inside [tx].
   ///
   /// Throws an [Exception] if `currentlyBooked + seatsToBook > totalSeats`.
