@@ -1,7 +1,63 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'features/bookings/data/repositories/booking_repository.dart';
+import 'features/bookings/logic/booking_cubit.dart';
+import 'features/categories/data/repositories/category_repository.dart';
+import 'features/categories/logic/category_cubit.dart';
+import 'features/customers/data/repositories/customer_repository.dart';
+import 'features/customers/logic/customer_cubit.dart';
+import 'features/rooms/data/repositories/room_availability_repository.dart';
+import 'features/rooms/data/repositories/room_repository.dart';
+import 'features/rooms/logic/room_cubit.dart';
+import 'features/time_slots/data/repositories/time_slot_repository.dart';
+import 'features/time_slots/logic/time_slot_cubit.dart';
+import 'features/venues/data/repositories/venue_repository.dart';
+import 'features/venues/logic/venue_cubit.dart';
+import 'firebase_options.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  // Shared repositories injected into the Cubits (and BookingRepository).
+  final roomRepository = RoomRepository();
+  final roomAvailabilityRepository = RoomAvailabilityRepository();
+
+  runApp(
+    // MultiBlocProvider registers all feature Cubits at the root of the app
+    // and automatically closes them when the widget tree is disposed.
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => VenueCubit(VenueRepository()),
+        ),
+        BlocProvider(
+          create: (_) => CategoryCubit(CategoryRepository()),
+        ),
+        BlocProvider(
+          create: (_) => RoomCubit(roomRepository),
+        ),
+        BlocProvider(
+          create: (_) => TimeSlotCubit(TimeSlotRepository()),
+        ),
+        BlocProvider(
+          create: (_) => BookingCubit(
+            BookingRepository(
+              roomRepository: roomRepository,
+              roomAvailabilityRepository: roomAvailabilityRepository,
+            ),
+          ),
+        ),
+        BlocProvider(
+          create: (_) => CustomerCubit(CustomerRepository()),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -11,56 +67,50 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Co-Working Space',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyHomePage(title: 'Co-Working Space Home'),
+      home: const _TempFirestoreCheckScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      _counter++;
-    });
-  }
+/// Temporary screen to verify MultiBlocProvider, VenueCubit, and Firestore.
+class _TempFirestoreCheckScreen extends StatelessWidget {
+  const _TempFirestoreCheckScreen();
 
   @override
   Widget build(BuildContext context) {
+    // context.watch subscribes this widget to VenueCubit state changes
+    // so it automatically rebuilds when loading/success/error emits.
+    final venueState = context.watch<VenueCubit>().state;
+
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
+      appBar: AppBar(title: const Text('Firestore Check')),
       body: Center(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            if (venueState.isLoading)
+              const CircularProgressIndicator()
+            else if (venueState.errorMessage != null)
+              Text(
+                venueState.errorMessage!,
+                style: const TextStyle(color: Colors.red),
+              )
+            else
+              Text('Venues loaded: ${venueState.venues.length}'),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              // context.read triggers the fetch without subscribing the button
+              // itself to rebuilds.
+              onPressed: () => context.read<VenueCubit>().fetchVenues(),
+              child: const Text('Fetch Venues'),
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
       ),
     );
   }
