@@ -37,6 +37,7 @@ class _AddCategorySheetState extends State<AddCategorySheet> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
+    //Navigator.pop(context, value) doesn't just close the bottom sheet. It also returns a result to whoever opened it.
     Navigator.pop(context, _nameController.text.trim());
   }
 
