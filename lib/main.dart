@@ -1,7 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'core/services/cloudinary_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
 import 'features/bookings/logic/booking_cubit.dart';
 import 'features/categories/data/repositories/category_repository.dart';
@@ -71,10 +72,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Co-Working Space',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
       home: const _TempFirestoreCheckScreen(),
     );
   }

@@ -44,6 +44,20 @@ class CategoryCubit extends Cubit<CategoryState> {
     }
   }
 
+  /// Searches categories by [query] (returns all when [query] is empty).
+  Future<void> searchCategories(String query) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final categories = await _categoryRepository.searchByName(query);
+      emit(state.copyWith(isLoading: false, categories: categories));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to search categories. Please try again.',
+      ));
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // CREATE OPERATION
   // ---------------------------------------------------------------------------
