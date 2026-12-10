@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+
 import 'core/services/cloudinary_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
@@ -16,6 +17,7 @@ import 'features/time_slots/data/repositories/time_slot_repository.dart';
 import 'features/time_slots/logic/time_slot_cubit.dart';
 import 'features/venues/data/repositories/venue_repository.dart';
 import 'features/venues/logic/venue_cubit.dart';
+import 'features/categories/presentation/screens/vendor_categories_screen.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -73,46 +75,7 @@ class MyApp extends StatelessWidget {
       title: 'Co-Working Space',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const _TempFirestoreCheckScreen(),
-    );
-  }
-}
-
-/// Temporary screen to verify MultiBlocProvider, VenueCubit, and Firestore.
-class _TempFirestoreCheckScreen extends StatelessWidget {
-  const _TempFirestoreCheckScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    // context.watch subscribes this widget to VenueCubit state changes
-    // so it automatically rebuilds when loading/success/error emits.
-    final venueState = context.watch<VenueCubit>().state;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Firestore Check')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (venueState.isLoading)
-              const CircularProgressIndicator()
-            else if (venueState.errorMessage != null)
-              Text(
-                venueState.errorMessage!,
-                style: const TextStyle(color: Colors.red),
-              )
-            else
-              Text('Venues loaded: ${venueState.venues.length}'),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              // context.read triggers the fetch without subscribing the button
-              // itself to rebuilds.
-              onPressed: () => context.read<VenueCubit>().fetchVenues(),
-              child: const Text('Fetch Venues'),
-            ),
-          ],
-        ),
-      ),
+      home: const VendorCategoriesScreen(),
     );
   }
 }

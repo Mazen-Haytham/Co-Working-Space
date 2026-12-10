@@ -1,7 +1,9 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../logic/venue_cubit.dart';
 import '../../logic/venue_state.dart';
 
@@ -13,10 +15,7 @@ class VenueImagePicker extends StatefulWidget {
   /// Optional existing image URL (used when editing an existing venue).
   final String? existingImageUrl;
 
-  const VenueImagePicker({
-    super.key,
-    this.existingImageUrl,
-  });
+  const VenueImagePicker({super.key, this.existingImageUrl});
 
   @override
   State<VenueImagePicker> createState() => _VenueImagePickerState();
@@ -26,12 +25,39 @@ class _VenueImagePickerState extends State<VenueImagePicker> {
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _pickImage(ImageSource source) async {
-    final picked = await _picker.pickImage(
-      source: source,
-      imageQuality: 85,
-    );
+    final picked = await _picker.pickImage(source: source, imageQuality: 85);
     if (!mounted || picked == null) return;
     context.read<VenueCubit>().selectImage(picked);
+  }
+  
+  Future<void> _openImageSourceSheet() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Take photo'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!mounted || source == null) return;
+    await _pickImage(source);
   }
 
   @override
@@ -54,28 +80,10 @@ class _VenueImagePickerState extends State<VenueImagePicker> {
                   : null,
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => _pickImage(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Gallery'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => _pickImage(ImageSource.camera),
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Camera'),
-                  ),
-                ),
-              ],
+            OutlinedButton.icon(
+              onPressed: state.isLoading ? null : _openImageSourceSheet,
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              label: const Text('Choose venue image'),
             ),
           ],
         );
@@ -99,53 +107,52 @@ class _ImagePreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(12);
 
-    return Container(
-      height: 180,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: borderRadius,
-        border: Border.all(color: const Color(0xFFCBD5D1)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (selectedImage != null)
-            FutureBuilder<Uint8List>(
-              future: selectedImage!.readAsBytes(),
-              builder: (context, snapshot) {
-                if (snapshot.hasData) {
-                  return Image.memory(
-                    snapshot.data!,
-                    fit: BoxFit.cover,
-                  );
-                }
-                return const Center(child: CircularProgressIndicator());
-              },
-            )
-          else if (existingImageUrl != null && existingImageUrl!.isNotEmpty)
-            Image.network(
-              existingImageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const _EmptyPreview(),
-            )
-          else
-            const _EmptyPreview(),
-          if (onClear != null)
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                onPressed: onClear,
-                style: IconButton.styleFrom(
-                  backgroundColor: Colors.black54,
-                  foregroundColor: Colors.white,
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: borderRadius,
+          border: Border.all(color: const Color(0xFFCBD5D1)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (selectedImage != null)
+              FutureBuilder<Uint8List>(
+                future: selectedImage!.readAsBytes(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasData) {
+                    return Image.memory(snapshot.data!, fit: BoxFit.cover);
+                  }
+                  return const Center(child: CircularProgressIndicator());
+                },
+              )
+            else if (existingImageUrl != null && existingImageUrl!.isNotEmpty)
+              Image.network(
+                existingImageUrl!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const _EmptyPreview(),
+              )
+            else
+              const _EmptyPreview(),
+            if (onClear != null)
+              Positioned(
+                top: 8,
+                right: 8,
+                child: IconButton(
+                  onPressed: onClear,
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black54,
+                    foregroundColor: Colors.white,
+                  ),
+                  icon: const Icon(Icons.close, size: 18),
+                  tooltip: 'Remove selected image',
                 ),
-                icon: const Icon(Icons.close, size: 18),
-                tooltip: 'Remove selected image',
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../data/models/venue.dart';
 import '../data/repositories/venue_repository.dart';
 import 'venue_state.dart';
@@ -15,7 +17,7 @@ class VenueCubit extends Cubit<VenueState> {
 
   /// Active subscription for real-time venue document changes.
   StreamSubscription<List<DocumentChange<Map<String, dynamic>>>>?
-      _venuesSubscription;
+  _venuesSubscription;
 
   VenueCubit(this._venueRepository) : super(const VenueState());
 
@@ -29,10 +31,12 @@ class VenueCubit extends Cubit<VenueState> {
       final venues = await _venueRepository.fetchAll();
       emit(state.copyWith(isLoading: false, venues: venues));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venues. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venues. Please try again.',
+        ),
+      );
     }
   }
 
@@ -91,10 +95,12 @@ class VenueCubit extends Cubit<VenueState> {
         emit(state.copyWith(isLoading: false, venues: updatedVenues));
       },
       onError: (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: 'Failed to stream venues: $error',
-        ));
+        emit(
+          state.copyWith(
+            isLoading: false,
+            errorMessage: 'Failed to stream venues: $error',
+          ),
+        );
       },
     );
   }
@@ -106,10 +112,12 @@ class VenueCubit extends Cubit<VenueState> {
       final venue = await _venueRepository.fetchById(id);
       emit(state.copyWith(isLoading: false, selectedVenue: venue));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venue details.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venue details.',
+        ),
+      );
     }
   }
 
@@ -120,10 +128,12 @@ class VenueCubit extends Cubit<VenueState> {
       final venues = await _venueRepository.fetchByCategory(categoryId);
       emit(state.copyWith(isLoading: false, venues: venues));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venues for category.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venues for category.',
+        ),
+      );
     }
   }
 
@@ -147,13 +157,15 @@ class VenueCubit extends Cubit<VenueState> {
 
   /// Uploads the selected image to Cloudinary, creates a new venue in
   /// Firestore, adds it to the local state list, and resets [selectedImage].
-  Future<void> createVenue(Venue venue) async {
+  Future<Venue?> createVenue(Venue venue) async {
     final selectedImage = state.selectedImage;
     if (selectedImage == null) {
-      emit(state.copyWith(
-        errorMessage: 'Please select a venue image before submitting.',
-      ));
-      return;
+      emit(
+        state.copyWith(
+          errorMessage: 'Please select a venue image before submitting.',
+        ),
+      );
+      return null;
     }
 
     emit(state.copyWith(isLoading: true, clearError: true));
@@ -168,16 +180,22 @@ class VenueCubit extends Cubit<VenueState> {
         updatedList.add(createdVenue);
       }
 
-      emit(state.copyWith(
-        isLoading: false,
-        venues: updatedList,
-        clearSelectedImage: true,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          venues: updatedList,
+          clearSelectedImage: true,
+        ),
+      );
+      return createdVenue;
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to create venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to create venue: $e',
+        ),
+      );
+      return null;
     }
   }
 
@@ -199,17 +217,21 @@ class VenueCubit extends Cubit<VenueState> {
           ? updatedVenue
           : state.selectedVenue;
 
-      emit(state.copyWith(
-        isLoading: false,
-        venues: updatedList,
-        selectedVenue: updatedSelected,
-        clearSelectedImage: true,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          venues: updatedList,
+          selectedVenue: updatedSelected,
+          clearSelectedImage: true,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to update venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to update venue: $e',
+        ),
+      );
     }
   }
 
@@ -223,10 +245,12 @@ class VenueCubit extends Cubit<VenueState> {
 
       emit(state.copyWith(isLoading: false, venues: updatedList));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to delete venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to delete venue: $e',
+        ),
+      );
     }
   }
 
