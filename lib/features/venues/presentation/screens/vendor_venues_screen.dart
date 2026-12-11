@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../app/router.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_state.dart';
 import '../../../rooms/logic/room_cubit.dart';
 import '../../../rooms/logic/room_state.dart';
 import '../../logic/venue_cubit.dart';
 import '../../logic/venue_state.dart';
-import 'add_venue_screen.dart';
 import '../widgets/venue_card.dart';
 
 class VendorVenuesScreen extends StatefulWidget {
@@ -47,10 +47,9 @@ class _VendorVenuesScreenState extends State<VendorVenuesScreen> {
       appBar: AppBar(title: Text(widget.categoryName)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => AddVenueScreen(categoryId: widget.categoryId),
-            ),
+          Navigator.of(context).pushNamed<void>(
+            AppRoutes.addVenue,
+            arguments: widget.categoryId,
           );
         },
         backgroundColor: AppColors.spruce,
@@ -99,6 +98,12 @@ class _VendorVenuesScreenState extends State<VendorVenuesScreen> {
                   return VenueCard(
                     venue: venue,
                     roomCountLabel: _roomCountLabel(roomState, venue.id),
+                    onTap: () {
+                      Navigator.of(context).pushNamed<void>(
+                        AppRoutes.venueBookings,
+                        arguments: venue,
+                      );
+                    },
                   );
                 },
               );

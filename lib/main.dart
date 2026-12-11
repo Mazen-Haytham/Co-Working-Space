@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
+import 'app/router.dart';
 import 'core/services/cloudinary_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
@@ -17,7 +18,6 @@ import 'features/time_slots/data/repositories/time_slot_repository.dart';
 import 'features/time_slots/logic/time_slot_cubit.dart';
 import 'features/venues/data/repositories/venue_repository.dart';
 import 'features/venues/logic/venue_cubit.dart';
-import 'features/categories/presentation/screens/vendor_categories_screen.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -72,10 +72,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: AppRouter.navigatorKey,
       title: 'Co-Working Space',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const VendorCategoriesScreen(),
+      initialRoute: AppRouter.initialRoute,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }

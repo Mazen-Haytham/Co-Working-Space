@@ -6,11 +6,13 @@ import '../../data/models/venue.dart';
 class VenueCard extends StatelessWidget {
   final Venue venue;
   final String roomCountLabel;
+  final VoidCallback? onTap;
 
   const VenueCard({
     super.key,
     required this.venue,
     required this.roomCountLabel,
+    this.onTap,
   });
 
   @override
@@ -24,9 +26,11 @@ class VenueCard extends StatelessWidget {
         side: const BorderSide(color: AppColors.stone),
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           AspectRatio(
             aspectRatio: 16 / 9,
             child: venue.imageUrl.isEmpty
@@ -49,6 +53,7 @@ class VenueCard extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
     );
   }
