@@ -60,8 +60,8 @@ class BookingRepository {
       throw Exception('User must be signed in to create a booking.');
     }
 
-    if (seatsBooked <= 0) {
-      throw Exception('Seats booked must be at least 1.');
+    if (seatsBooked < 1 || seatsBooked > 6) {
+      throw Exception('Seats booked must be between 1 and 6.');
     }
 
     final customerId = currentUser.uid;

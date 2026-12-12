@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../models/room_availability.dart';
 
 /// Handles Firestore communication for the 'roomAvailability' collection.
@@ -11,8 +12,9 @@ class RoomAvailabilityRepository {
 
   /// Constructor with dependency injection for [FirebaseFirestore].
   RoomAvailabilityRepository({FirebaseFirestore? firestore})
-      : _col = (firestore ?? FirebaseFirestore.instance)
-            .collection('roomAvailability');
+    : _col = (firestore ?? FirebaseFirestore.instance).collection(
+        'roomAvailability',
+      );
 
   /// Fetches the availability document for a room, date, and time slot.
   /// Returns null if no bookings have been made for that combination yet.
@@ -51,9 +53,12 @@ class RoomAvailabilityRepository {
         .map((snap) => snap.docs.map(RoomAvailability.fromDoc).toList());
   }
 
-  /// Atomically checks seat capacity and increments `bookedSeats` inside [tx].
+  /// Atomically locks the whole room + date + time slot inside [tx].
   ///
-  /// Throws an [Exception] if `currentlyBooked + seatsToBook > totalSeats`.
+  /// Throws an [Exception] if [seatsToBook] exceeds [totalSeats], or if the
+  /// availability document already exists with `bookedSeats > 0`.
+  /// Otherwise creates or updates the document with `bookedSeats = seatsToBook`
+  /// (the guest count for the booking).
   Future<void> reserveSeatsInTransaction(
     Transaction tx, {
     required String roomId,
@@ -62,6 +67,10 @@ class RoomAvailabilityRepository {
     required int seatsToBook,
     required int totalSeats,
   }) async {
+    if (seatsToBook > totalSeats) {
+      throw Exception('Not enough seats available for this time slot.');
+    }
+
     final availId = RoomAvailability.buildId(roomId, date, timeSlotId);
     final availRef = _col.doc(availId);
 
@@ -70,14 +79,12 @@ class RoomAvailabilityRepository {
         ? (availSnap.data()?['bookedSeats'] as num?)?.toInt() ?? 0
         : 0;
 
-    if (currentlyBooked + seatsToBook > totalSeats) {
-      throw Exception('Not enough seats available for this time slot.');
+    if (availSnap.exists && currentlyBooked > 0) {
+      throw Exception('This time slot is already booked.');
     }
 
     if (availSnap.exists) {
-      tx.update(availRef, {
-        'bookedSeats': currentlyBooked + seatsToBook,
-      });
+      tx.update(availRef, {'bookedSeats': seatsToBook});
     } else {
       final availability = RoomAvailability(
         id: availId,
@@ -91,7 +98,8 @@ class RoomAvailabilityRepository {
     }
   }
 
-  /// Atomically decrements `bookedSeats` inside [tx] when a booking is cancelled.
+  /// Atomically frees the room + date + time slot inside [tx] when a booking
+  /// is cancelled by resetting `bookedSeats` to `0`.
   Future<void> releaseSeatsInTransaction(
     Transaction tx, {
     required String roomId,
@@ -105,11 +113,6 @@ class RoomAvailabilityRepository {
     final availSnap = await tx.get(availRef);
     if (!availSnap.exists) return;
 
-    final currentBooked =
-        (availSnap.data()?['bookedSeats'] as num?)?.toInt() ?? 0;
-    final updatedBooked =
-        (currentBooked - seatsToRelease).clamp(0, currentBooked);
-
-    tx.update(availRef, {'bookedSeats': updatedBooked});
+    tx.update(availRef, {'bookedSeats': 0});
   }
 }

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../../../../core/services/cloudinary_service.dart';
 import '../models/venue.dart';
 
@@ -29,8 +30,8 @@ class VenueRepository {
   VenueRepository({
     FirebaseFirestore? firestore,
     CloudinaryService? cloudinaryService,
-  })  : _col = (firestore ?? FirebaseFirestore.instance).collection('venues'),
-        _cloudinaryService = cloudinaryService ?? CloudinaryService();
+  }) : _col = (firestore ?? FirebaseFirestore.instance).collection('venues'),
+       _cloudinaryService = cloudinaryService ?? CloudinaryService();
 
   // ---------------------------------------------------------------------------
   // CREATE
@@ -86,10 +87,18 @@ class VenueRepository {
 
   /// Fetches all venues belonging to a specific category.
   Future<List<Venue>> fetchByCategory(String categoryId) async {
-    final snap = await _col
-        .where('categoryId', isEqualTo: categoryId)
-        .get();
+    final snap = await _col.where('categoryId', isEqualTo: categoryId).get();
     return snap.docs.map(Venue.fromDoc).toList();
+  }
+
+  /// Searches venues whose name contains [query] (case-insensitive).
+  Future<List<Venue>> searchByName(String query) async {
+    final trimmed = query.trim().toLowerCase();
+    final all = await fetchAll();
+    if (trimmed.isEmpty) return all;
+    return all
+        .where((venue) => venue.name.toLowerCase().contains(trimmed))
+        .toList();
   }
 
   // ---------------------------------------------------------------------------
@@ -105,9 +114,7 @@ class VenueRepository {
   /// allowing the listening Cubit to process only added, modified, or removed
   /// documents rather than rebuilding the full list from scratch on every change.
   Stream<List<DocumentChange<Map<String, dynamic>>>> venuesStream() {
-    return _col.snapshots().map(
-          (snap) => snap.docChanges,
-        );
+    return _col.snapshots().map((snap) => snap.docChanges);
   }
 
   // ---------------------------------------------------------------------------

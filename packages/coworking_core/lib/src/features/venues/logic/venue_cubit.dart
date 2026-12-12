@@ -137,6 +137,22 @@ class VenueCubit extends Cubit<VenueState> {
     }
   }
 
+  /// Searches venues whose name contains [query] (case-insensitive).
+  Future<void> searchVenues(String query) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final venues = await _venueRepository.searchByName(query);
+      emit(state.copyWith(isLoading: false, venues: venues));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to search venues. Please try again.',
+        ),
+      );
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // IMAGE SELECTION
   // ---------------------------------------------------------------------------
