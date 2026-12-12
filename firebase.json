@@ -5,11 +5,11 @@
         "default": {
           "projectId": "co-working-space-4fc57",
           "appId": "1:424581035238:android:4c2114ec9224456b99b727",
-          "fileOutput": "android/app/google-services.json"
+          "fileOutput": "apps/vendor_app/android/app/google-services.json"
         }
       },
       "dart": {
-        "lib/firebase_options.dart": {
+        "apps/vendor_app/lib/firebase_options.dart": {
           "projectId": "co-working-space-4fc57",
           "configurations": {
             "android": "1:424581035238:android:4c2114ec9224456b99b727",
