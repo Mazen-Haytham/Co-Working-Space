@@ -27,6 +27,8 @@ environment:
 # dependencies can be manually updated by changing the version numbers below to
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
+assets:
+  - assets/firebase/
 dependencies:
   flutter:
     sdk: flutter
@@ -44,6 +46,9 @@ dependencies:
   image_picker: ^1.2.4
   google_fonts: ^6.2.1
   geolocator: ^14.2.0
+  firebase_messaging: ^17.1.0
+  flutter_local_notifications: ^23.0.4
+  googleapis_auth: ^2.4.0
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +71,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/firebase/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -133,6 +133,19 @@ class _ImagePreview extends StatelessWidget {
               Image.network(
                 existingImageUrl!,
                 fit: BoxFit.cover,
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return const Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(strokeWidth: 2),
+                        SizedBox(height: 8),
+                        Text('Loading image...'),
+                      ],
+                    ),
+                  );
+                },
                 errorBuilder: (_, _, _) => const _EmptyPreview(),
               )
             else

@@ -1,9 +1,11 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 
 import 'app/router.dart';
 import 'core/services/cloudinary_service.dart';
+import 'core/services/push_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
 import 'features/bookings/logic/booking_cubit.dart';
@@ -25,6 +27,13 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  try {
+    await PushNotificationService().initialize();
+  } catch (e) {
+    debugPrint('Push notification setup skipped: $e');
+  }
 
   // Shared repositories injected into the Cubits (and BookingRepository).
   final roomRepository = RoomRepository();

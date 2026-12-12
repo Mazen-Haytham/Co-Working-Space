@@ -38,6 +38,10 @@ class VenueCard extends StatelessWidget {
                 : Image.network(
                     venue.imageUrl,
                     fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return const _VenueImageLoading();
+                    },
                     errorBuilder: (_, _, _) => const _VenueImagePlaceholder(),
                   ),
           ),
@@ -53,6 +57,33 @@ class VenueCard extends StatelessWidget {
             ),
           ),
         ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VenueImageLoading extends StatelessWidget {
+  const _VenueImageLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: AppColors.mist,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.spruce,
+            ),
+            SizedBox(height: 8),
+            Text(
+              'Loading image...',
+              style: TextStyle(color: AppColors.slate, fontSize: 13),
+            ),
+          ],
         ),
       ),
     );
