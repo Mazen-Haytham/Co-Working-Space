@@ -1,11 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-
-import '../../logic/venue_cubit.dart';
-import '../../logic/venue_state.dart';
 
 /// Reusable image picker widget for selecting or capturing a venue image.
 ///
@@ -29,7 +27,7 @@ class _VenueImagePickerState extends State<VenueImagePicker> {
     if (!mounted || picked == null) return;
     context.read<VenueCubit>().selectImage(picked);
   }
-  
+
   Future<void> _openImageSourceSheet() async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,

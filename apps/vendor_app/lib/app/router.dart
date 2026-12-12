@@ -1,8 +1,8 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 
 import '../features/bookings/presentation/screens/venue_bookings_screen.dart';
 import '../features/categories/presentation/screens/vendor_categories_screen.dart';
-import '../features/venues/data/models/venue.dart';
 import '../features/venues/presentation/screens/add_venue_screen.dart';
 import '../features/venues/presentation/screens/vendor_venues_screen.dart';
 import 'route_args.dart';

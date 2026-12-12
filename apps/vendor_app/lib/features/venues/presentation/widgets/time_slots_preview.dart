@@ -1,10 +1,9 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/error_state.dart';
-import '../../../time_slots/logic/time_slot_cubit.dart';
-import '../../../time_slots/logic/time_slot_state.dart';
 
 class TimeSlotsPreview extends StatefulWidget {
   const TimeSlotsPreview({super.key});

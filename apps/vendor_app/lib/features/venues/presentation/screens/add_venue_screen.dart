@@ -1,12 +1,9 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/app_primary_button.dart';
-import '../../../rooms/data/models/room.dart';
-import '../../../rooms/logic/room_cubit.dart';
-import '../../data/models/venue.dart';
-import '../../logic/venue_cubit.dart';
 import '../widgets/location_capture_tile.dart';
 import '../widgets/room_editor.dart';
 import '../widgets/time_slots_preview.dart';

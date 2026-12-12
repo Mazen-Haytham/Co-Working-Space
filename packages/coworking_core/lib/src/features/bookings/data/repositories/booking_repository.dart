@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../../rooms/data/repositories/room_availability_repository.dart';
 import '../../../rooms/data/repositories/room_repository.dart';
 import '../models/booking.dart';
@@ -19,8 +20,8 @@ class BookingRepository {
   final RoomRepository _roomRepository;
   final RoomAvailabilityRepository _roomAvailabilityRepository;
 
-  late final CollectionReference<Map<String, dynamic>> _bookingsCol =
-      _firestore.collection('bookings');
+  late final CollectionReference<Map<String, dynamic>> _bookingsCol = _firestore
+      .collection('bookings');
 
   /// Constructor with dependency injection for [FirebaseFirestore], [FirebaseAuth],
   /// [RoomRepository], and [RoomAvailabilityRepository].
@@ -29,12 +30,12 @@ class BookingRepository {
     FirebaseAuth? auth,
     RoomRepository? roomRepository,
     RoomAvailabilityRepository? roomAvailabilityRepository,
-  })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance,
-        _roomRepository =
-            roomRepository ?? RoomRepository(firestore: firestore),
-        _roomAvailabilityRepository = roomAvailabilityRepository ??
-            RoomAvailabilityRepository(firestore: firestore);
+  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+       _auth = auth ?? FirebaseAuth.instance,
+       _roomRepository = roomRepository ?? RoomRepository(firestore: firestore),
+       _roomAvailabilityRepository =
+           roomAvailabilityRepository ??
+           RoomAvailabilityRepository(firestore: firestore);
 
   // ---------------------------------------------------------------------------
   // CREATE BOOKING (ATOMIC TRANSACTION)
@@ -178,7 +179,7 @@ class BookingRepository {
   /// Returns a real-time stream of document changes for the current customer's
   /// bookings using Firestore `.snapshots()` and `snap.docChanges`.
   Stream<List<DocumentChange<Map<String, dynamic>>>>
-      customerBookingsChangesStream() {
+  customerBookingsChangesStream() {
     final currentUser = _auth.currentUser;
     if (currentUser == null) {
       return Stream.error(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,9 +9,6 @@ import '../../../../app/router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_state.dart';
-import '../../data/models/category.dart';
-import '../../logic/category_cubit.dart';
-import '../../logic/category_state.dart';
 import '../widgets/add_category_sheet.dart';
 import '../widgets/category_tile.dart';
 

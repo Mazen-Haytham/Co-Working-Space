@@ -1,6 +1,7 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
-import '../../data/models/category.dart';
 
 /// Flat card displaying a single workspace category with edit and delete actions.
 class CategoryTile extends StatelessWidget {
@@ -22,9 +23,7 @@ class CategoryTile extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Remove ${category.name}?'),
         content: const Text(
           'This removes the category from your workspace list.',
@@ -66,10 +65,7 @@ class CategoryTile extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  category.name,
-                  style: textTheme.titleMedium,
-                ),
+                child: Text(category.name, style: textTheme.titleMedium),
               ),
               IconButton(
                 onPressed: onEdit,

@@ -1,17 +1,10 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../../shared/widgets/error_state.dart';
-import '../../../rooms/logic/room_cubit.dart';
-import '../../../rooms/logic/room_state.dart';
-import '../../../time_slots/data/models/time_slot.dart';
-import '../../../time_slots/logic/time_slot_cubit.dart';
-import '../../../time_slots/logic/time_slot_state.dart';
-import '../../../venues/data/models/venue.dart';
-import '../../data/models/booking.dart';
-import '../../logic/booking_cubit.dart';
-import '../../logic/booking_state.dart';
 import '../widgets/date_selector.dart';
 import '../widgets/room_slot_row.dart';
 
@@ -20,10 +13,7 @@ import '../widgets/room_slot_row.dart';
 class VenueBookingsScreen extends StatefulWidget {
   final Venue venue;
 
-  const VenueBookingsScreen({
-    super.key,
-    required this.venue,
-  });
+  const VenueBookingsScreen({super.key, required this.venue});
 
   @override
   State<VenueBookingsScreen> createState() => _VenueBookingsScreenState();
@@ -42,7 +32,8 @@ class _VenueBookingsScreenState extends State<VenueBookingsScreen> {
     context.read<RoomCubit>().fetchRoomsByVenue(widget.venue.id);
 
     final timeSlotCubit = context.read<TimeSlotCubit>();
-    if (timeSlotCubit.state.timeSlots.isEmpty && !timeSlotCubit.state.isLoading) {
+    if (timeSlotCubit.state.timeSlots.isEmpty &&
+        !timeSlotCubit.state.isLoading) {
       timeSlotCubit.ensureDefaultTimeSlots();
     }
   }
@@ -76,9 +67,7 @@ class _VenueBookingsScreenState extends State<VenueBookingsScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('${widget.venue.name} Bookings'),
-      ),
+      appBar: AppBar(title: Text('${widget.venue.name} Bookings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -120,8 +109,8 @@ class _VenueBookingsScreenState extends State<VenueBookingsScreen> {
                       builder: (context, slotState) {
                         final isLoading =
                             (roomState.isLoading && roomState.rooms.isEmpty) ||
-                                (bookingState.isLoading &&
-                                    bookingState.bookings.isEmpty);
+                            (bookingState.isLoading &&
+                                bookingState.bookings.isEmpty);
 
                         if (isLoading) {
                           return const Center(
@@ -134,10 +123,7 @@ class _VenueBookingsScreenState extends State<VenueBookingsScreen> {
                         final error =
                             roomState.errorMessage ?? bookingState.errorMessage;
                         if (error != null && roomState.rooms.isEmpty) {
-                          return ErrorState(
-                            message: error,
-                            onRetry: _retry,
-                          );
+                          return ErrorState(message: error, onRetry: _retry);
                         }
 
                         final rooms = roomState.rooms
@@ -147,8 +133,7 @@ class _VenueBookingsScreenState extends State<VenueBookingsScreen> {
                         if (rooms.isEmpty) {
                           return const EmptyState(
                             title: 'No rooms in this venue',
-                            message:
-                                'Add rooms to this venue before tracking slot bookings.',
+                            message: 'Add rooms to this venue before tracking slot bookings.',
                           );
                         }
 

@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  coworking_core:
+    path: ../../packages/coworking_core
   flutter_bloc: ^9.1.1
   equatable: ^2.0.5          # Value-based equality for Cubit states (prevents unnecessary UI rebuilds)
   material_ui: ^1.1.0

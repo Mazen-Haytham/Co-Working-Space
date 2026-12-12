@@ -1,7 +1,7 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
-import '../../../rooms/data/models/room.dart';
-import '../../../time_slots/data/models/time_slot.dart';
 
 /// Displays one room's name/capacity on the left and its 5 time slots (09:00–17:00)
 /// on the right, highlighting booked slots with Marigold (#F2B32C).
@@ -18,11 +18,36 @@ class RoomSlotRow extends StatelessWidget {
   });
 
   static const List<TimeSlot> _defaultSlots = [
-    TimeSlot(id: 'slot_09_00', startTime: '09:00', endTime: '11:00', label: '09:00'),
-    TimeSlot(id: 'slot_11_00', startTime: '11:00', endTime: '13:00', label: '11:00'),
-    TimeSlot(id: 'slot_13_00', startTime: '13:00', endTime: '15:00', label: '13:00'),
-    TimeSlot(id: 'slot_15_00', startTime: '15:00', endTime: '17:00', label: '15:00'),
-    TimeSlot(id: 'slot_17_00', startTime: '17:00', endTime: '19:00', label: '17:00'),
+    TimeSlot(
+      id: 'slot_09_00',
+      startTime: '09:00',
+      endTime: '11:00',
+      label: '09:00',
+    ),
+    TimeSlot(
+      id: 'slot_11_00',
+      startTime: '11:00',
+      endTime: '13:00',
+      label: '11:00',
+    ),
+    TimeSlot(
+      id: 'slot_13_00',
+      startTime: '13:00',
+      endTime: '15:00',
+      label: '13:00',
+    ),
+    TimeSlot(
+      id: 'slot_15_00',
+      startTime: '15:00',
+      endTime: '17:00',
+      label: '15:00',
+    ),
+    TimeSlot(
+      id: 'slot_17_00',
+      startTime: '17:00',
+      endTime: '19:00',
+      label: '17:00',
+    ),
   ];
 
   @override

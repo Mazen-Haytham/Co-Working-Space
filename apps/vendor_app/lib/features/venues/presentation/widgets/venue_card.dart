@@ -1,7 +1,7 @@
+import 'package:coworking_core/coworking_core.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../data/models/venue.dart';
 
 class VenueCard extends StatelessWidget {
   final Venue venue;
@@ -31,32 +31,32 @@ class VenueCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: venue.imageUrl.isEmpty
-                ? const _VenueImagePlaceholder()
-                : Image.network(
-                    venue.imageUrl,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return const _VenueImageLoading();
-                    },
-                    errorBuilder: (_, _, _) => const _VenueImagePlaceholder(),
-                  ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(venue.name, style: textTheme.titleLarge),
-                const SizedBox(height: 6),
-                Text(roomCountLabel, style: textTheme.bodyMedium),
-              ],
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: venue.imageUrl.isEmpty
+                  ? const _VenueImagePlaceholder()
+                  : Image.network(
+                      venue.imageUrl,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const _VenueImageLoading();
+                      },
+                      errorBuilder: (_, _, _) => const _VenueImagePlaceholder(),
+                    ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(venue.name, style: textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(roomCountLabel, style: textTheme.bodyMedium),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -74,10 +74,7 @@ class _VenueImageLoading extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(
-              strokeWidth: 2,
-              color: AppColors.spruce,
-            ),
+            CircularProgressIndicator(strokeWidth: 2, color: AppColors.spruce),
             SizedBox(height: 8),
             Text(
               'Loading image...',
