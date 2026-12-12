@@ -1,6 +1,9 @@
 import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../data/models/venue.dart';
 import '../data/repositories/venue_repository.dart';
 import 'venue_state.dart';
@@ -14,7 +17,7 @@ class VenueCubit extends Cubit<VenueState> {
 
   /// Active subscription for real-time venue document changes.
   StreamSubscription<List<DocumentChange<Map<String, dynamic>>>>?
-      _venuesSubscription;
+  _venuesSubscription;
 
   VenueCubit(this._venueRepository) : super(const VenueState());
 
@@ -28,10 +31,12 @@ class VenueCubit extends Cubit<VenueState> {
       final venues = await _venueRepository.fetchAll();
       emit(state.copyWith(isLoading: false, venues: venues));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venues. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venues. Please try again.',
+        ),
+      );
     }
   }
 
@@ -90,10 +95,12 @@ class VenueCubit extends Cubit<VenueState> {
         emit(state.copyWith(isLoading: false, venues: updatedVenues));
       },
       onError: (error) {
-        emit(state.copyWith(
-          isLoading: false,
-          errorMessage: 'Failed to stream venues: $error',
-        ));
+        emit(
+          state.copyWith(
+            isLoading: false,
+            errorMessage: 'Failed to stream venues: $error',
+          ),
+        );
       },
     );
   }
@@ -105,10 +112,12 @@ class VenueCubit extends Cubit<VenueState> {
       final venue = await _venueRepository.fetchById(id);
       emit(state.copyWith(isLoading: false, selectedVenue: venue));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venue details.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venue details.',
+        ),
+      );
     }
   }
 
@@ -119,30 +128,51 @@ class VenueCubit extends Cubit<VenueState> {
       final venues = await _venueRepository.fetchByCategory(categoryId);
       emit(state.copyWith(isLoading: false, venues: venues));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load venues for category.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load venues for category.',
+        ),
+      );
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // IMAGE SELECTION
+  // ---------------------------------------------------------------------------
+
+  /// Stores the selected [image] in state so the UI can preview it before submission.
+  void selectImage(XFile? image) {
+    emit(state.copyWith(selectedImage: image, clearError: true));
+  }
+
+  /// Clears the temporarily selected image from state.
+  void clearSelectedImage() {
+    emit(state.copyWith(clearSelectedImage: true));
   }
 
   // ---------------------------------------------------------------------------
   // CREATE, UPDATE, DELETE OPERATIONS
   // ---------------------------------------------------------------------------
 
-  /// Creates a new venue in Firestore and adds it to the local state list.
-  Future<void> createVenue(Venue venue) async {
-    emit(state.copyWith(isLoading: true, errorMessage: null));
+  /// Uploads the selected image to Cloudinary, creates a new venue in
+  /// Firestore, adds it to the local state list, and resets [selectedImage].
+  Future<Venue?> createVenue(Venue venue) async {
+    final selectedImage = state.selectedImage;
+    if (selectedImage == null) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Please select a venue image before submitting.',
+        ),
+      );
+      return null;
+    }
+
+    emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      final newId = await _venueRepository.create(venue);
-      final createdVenue = Venue(
-        id: newId,
-        name: venue.name,
-        description: venue.description,
-        imageUrl: venue.imageUrl,
-        categoryId: venue.categoryId,
-        latitude: venue.latitude,
-        longitude: venue.longitude,
+      final createdVenue = await _venueRepository.create(
+        venue,
+        image: selectedImage,
       );
 
       final updatedList = List<Venue>.from(state.venues);
@@ -150,38 +180,58 @@ class VenueCubit extends Cubit<VenueState> {
         updatedList.add(createdVenue);
       }
 
-      emit(state.copyWith(isLoading: false, venues: updatedList));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          venues: updatedList,
+          clearSelectedImage: true,
+        ),
+      );
+      return createdVenue;
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to create venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to create venue: $e',
+        ),
+      );
+      return null;
     }
   }
 
-  /// Updates an existing venue in Firestore and reflects the change locally.
+  /// Updates an existing venue in Firestore (uploading a new image to Cloudinary
+  /// if one is selected) and reflects the change locally.
   Future<void> updateVenue(Venue venue) async {
-    emit(state.copyWith(isLoading: true, errorMessage: null));
+    emit(state.copyWith(isLoading: true, clearError: true));
     try {
-      await _venueRepository.update(venue);
+      final updatedVenue = await _venueRepository.update(
+        venue,
+        newImage: state.selectedImage,
+      );
 
       final updatedList = state.venues.map((v) {
-        return v.id == venue.id ? venue : v;
+        return v.id == updatedVenue.id ? updatedVenue : v;
       }).toList();
 
-      final updatedSelected =
-          state.selectedVenue?.id == venue.id ? venue : state.selectedVenue;
+      final updatedSelected = state.selectedVenue?.id == updatedVenue.id
+          ? updatedVenue
+          : state.selectedVenue;
 
-      emit(state.copyWith(
-        isLoading: false,
-        venues: updatedList,
-        selectedVenue: updatedSelected,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          venues: updatedList,
+          selectedVenue: updatedSelected,
+          clearSelectedImage: true,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to update venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to update venue: $e',
+        ),
+      );
     }
   }
 
@@ -195,10 +245,12 @@ class VenueCubit extends Cubit<VenueState> {
 
       emit(state.copyWith(isLoading: false, venues: updatedList));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to delete venue: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to delete venue: $e',
+        ),
+      );
     }
   }
 

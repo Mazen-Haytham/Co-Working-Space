@@ -41,6 +41,16 @@ class CategoryRepository {
     return Category.fromDoc(doc);
   }
 
+  /// Searches categories whose name contains [query] (case-insensitive).
+  Future<List<Category>> searchByName(String query) async {
+    final trimmed = query.trim().toLowerCase();
+    final all = await fetchAll();
+    if (trimmed.isEmpty) return all;
+    return all
+        .where((cat) => cat.name.toLowerCase().contains(trimmed))
+        .toList();
+  }
+
   // ---------------------------------------------------------------------------
   // UPDATE
   // ---------------------------------------------------------------------------

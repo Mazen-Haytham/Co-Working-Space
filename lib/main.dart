@@ -1,6 +1,12 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+
+import 'app/router.dart';
+import 'core/services/cloudinary_service.dart';
+import 'core/services/push_notification_service.dart';
+import 'core/theme/app_theme.dart';
 import 'features/bookings/data/repositories/booking_repository.dart';
 import 'features/bookings/logic/booking_cubit.dart';
 import 'features/categories/data/repositories/category_repository.dart';
@@ -22,6 +28,13 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  try {
+    await PushNotificationService().initialize();
+  } catch (e) {
+    debugPrint('Push notification setup skipped: $e');
+  }
+
   // Shared repositories injected into the Cubits (and BookingRepository).
   final roomRepository = RoomRepository();
   final roomAvailabilityRepository = RoomAvailabilityRepository();
@@ -32,7 +45,9 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => VenueCubit(VenueRepository()),
+          create: (_) => VenueCubit(
+            VenueRepository(cloudinaryService: CloudinaryService()),
+          ),
         ),
         BlocProvider(
           create: (_) => CategoryCubit(CategoryRepository()),
@@ -66,52 +81,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: AppRouter.navigatorKey,
       title: 'Co-Working Space',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const _TempFirestoreCheckScreen(),
-    );
-  }
-}
-
-/// Temporary screen to verify MultiBlocProvider, VenueCubit, and Firestore.
-class _TempFirestoreCheckScreen extends StatelessWidget {
-  const _TempFirestoreCheckScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    // context.watch subscribes this widget to VenueCubit state changes
-    // so it automatically rebuilds when loading/success/error emits.
-    final venueState = context.watch<VenueCubit>().state;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Firestore Check')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (venueState.isLoading)
-              const CircularProgressIndicator()
-            else if (venueState.errorMessage != null)
-              Text(
-                venueState.errorMessage!,
-                style: const TextStyle(color: Colors.red),
-              )
-            else
-              Text('Venues loaded: ${venueState.venues.length}'),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              // context.read triggers the fetch without subscribing the button
-              // itself to rebuilds.
-              onPressed: () => context.read<VenueCubit>().fetchVenues(),
-              child: const Text('Fetch Venues'),
-            ),
-          ],
-        ),
-      ),
+      theme: AppTheme.light,
+      initialRoute: AppRouter.initialRoute,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }

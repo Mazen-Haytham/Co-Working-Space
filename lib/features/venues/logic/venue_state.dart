@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 import '../data/models/venue.dart';
 
 /// State representation for the Venues feature.
@@ -12,6 +13,9 @@ class VenueState extends Equatable {
   /// The currently selected single venue, if any.
   final Venue? selectedVenue;
 
+  /// Temporarily holds the image selected by the vendor before submission.
+  final XFile? selectedImage;
+
   /// Indicates whether an asynchronous operation is in progress.
   final bool isLoading;
 
@@ -21,6 +25,7 @@ class VenueState extends Equatable {
   const VenueState({
     this.venues = const [],
     this.selectedVenue,
+    this.selectedImage,
     this.isLoading = false,
     this.errorMessage,
   });
@@ -32,17 +37,28 @@ class VenueState extends Equatable {
   VenueState copyWith({
     List<Venue>? venues,
     Venue? selectedVenue,
+    XFile? selectedImage,
+    bool clearSelectedImage = false,
     bool? isLoading,
     String? errorMessage,
+    bool clearError = false,
   }) {
     return VenueState(
       venues: venues ?? this.venues,
       selectedVenue: selectedVenue ?? this.selectedVenue,
+      selectedImage:
+          clearSelectedImage ? null : (selectedImage ?? this.selectedImage),
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
-  List<Object?> get props => [venues, selectedVenue, isLoading, errorMessage];
+  List<Object?> get props => [
+        venues,
+        selectedVenue,
+        selectedImage,
+        isLoading,
+        errorMessage,
+      ];
 }

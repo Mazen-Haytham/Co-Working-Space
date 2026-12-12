@@ -1,16 +1,26 @@
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/models/room.dart';
+import '../data/models/room_availability.dart';
+import '../data/repositories/room_availability_repository.dart';
 import '../data/repositories/room_repository.dart';
 import 'room_state.dart';
 
 /// Cubit responsible for managing room state and CRUD operations.
 ///
-/// Communicates with [RoomRepository] to interact with Firestore and emits
-/// [RoomState] instances for UI widgets to consume.
+/// Communicates with [RoomRepository] and [RoomAvailabilityRepository] to
+/// interact with Firestore and emits [RoomState] instances for UI widgets.
 class RoomCubit extends Cubit<RoomState> {
   final RoomRepository _roomRepository;
+  final RoomAvailabilityRepository _availabilityRepository;
+  StreamSubscription<List<RoomAvailability>>? _availabilitySubscription;
 
-  RoomCubit(this._roomRepository) : super(const RoomState());
+  RoomCubit(
+    this._roomRepository, {
+    RoomAvailabilityRepository? availabilityRepository,
+  })  : _availabilityRepository =
+            availabilityRepository ?? RoomAvailabilityRepository(),
+        super(const RoomState());
 
   // ---------------------------------------------------------------------------
   // READ OPERATIONS
@@ -125,5 +135,59 @@ class RoomCubit extends Cubit<RoomState> {
         errorMessage: 'Failed to delete room: $e',
       ));
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // ROOM AVAILABILITY (FOR VENDOR SCHEDULE)
+  // ---------------------------------------------------------------------------
+
+  /// Fetches availability records for [roomId] on [date] as a one-time read.
+  Future<void> fetchRoomAvailability({
+    required String roomId,
+    required DateTime date,
+  }) async {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    try {
+      final availabilities =
+          await _availabilityRepository.fetchAvailabilityForRoomDate(
+        roomId: roomId,
+        date: date,
+      );
+      emit(state.copyWith(isLoading: false, availabilities: availabilities));
+    } catch (e) {
+      emit(state.copyWith(
+        isLoading: false,
+        errorMessage: 'Failed to load room availability.',
+      ));
+    }
+  }
+
+  /// Subscribes to real-time availability records for [roomId] on [date].
+  void watchRoomAvailability({
+    required String roomId,
+    required DateTime date,
+  }) {
+    emit(state.copyWith(isLoading: true, errorMessage: null));
+    _availabilitySubscription?.cancel();
+
+    _availabilitySubscription = _availabilityRepository
+        .watchAvailabilityForRoomDate(roomId: roomId, date: date)
+        .listen(
+      (availabilities) {
+        emit(state.copyWith(isLoading: false, availabilities: availabilities));
+      },
+      onError: (error) {
+        emit(state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to stream room availability: $error',
+        ));
+      },
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _availabilitySubscription?.cancel();
+    return super.close();
   }
 }

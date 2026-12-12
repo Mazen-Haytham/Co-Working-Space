@@ -18,10 +18,8 @@ migrate_working_dir/
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control, so this line
-# is commented out by default.
-#.vscode/
+# VS Code local settings
+.vscode/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -46,3 +44,29 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase & Cloud Functions
+.firebase/
+functions/node_modules/
+functions/.runtimeconfig.json
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+.env
+.env.*
+
+# Security, Keystores & Secrets
+*serviceAccount*.json
+*service-account*.json
+*firebase-adminsdk*.json
+*.jks
+*.keystore
+key.properties
+android/key.properties
+android/local.properties
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.pem
+*.key

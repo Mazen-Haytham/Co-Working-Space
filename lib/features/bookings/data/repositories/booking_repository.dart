@@ -169,6 +169,12 @@ class BookingRepository {
     return snap.docs.map(Booking.fromDoc).toList();
   }
 
+  /// Fetches all bookings for a specific venue.
+  Future<List<Booking>> fetchBookingsByVenue(String venueId) async {
+    final snap = await _bookingsCol.where('venueId', isEqualTo: venueId).get();
+    return snap.docs.map(Booking.fromDoc).toList();
+  }
+
   /// Returns a real-time stream of document changes for the current customer's
   /// bookings using Firestore `.snapshots()` and `snap.docChanges`.
   Stream<List<DocumentChange<Map<String, dynamic>>>>
@@ -182,6 +188,17 @@ class BookingRepository {
 
     return _bookingsCol
         .where('customerId', isEqualTo: currentUser.uid)
+        .snapshots()
+        .map((snap) => snap.docChanges);
+  }
+
+  /// Returns a real-time stream of document changes for all bookings belonging
+  /// to [venueId].
+  Stream<List<DocumentChange<Map<String, dynamic>>>> venueBookingsChangesStream(
+    String venueId,
+  ) {
+    return _bookingsCol
+        .where('venueId', isEqualTo: venueId)
         .snapshots()
         .map((snap) => snap.docChanges);
   }

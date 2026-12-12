@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import '../data/models/time_slot.dart';
 
 /// State representation for the TimeSlots feature.
@@ -30,16 +31,21 @@ class TimeSlotState extends Equatable {
     TimeSlot? selectedTimeSlot,
     bool? isLoading,
     String? errorMessage,
+    bool clearError = false,
   }) {
     return TimeSlotState(
       timeSlots: timeSlots ?? this.timeSlots,
       selectedTimeSlot: selectedTimeSlot ?? this.selectedTimeSlot,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
-  List<Object?> get props =>
-      [timeSlots, selectedTimeSlot, isLoading, errorMessage];
+  List<Object?> get props => [
+    timeSlots,
+    selectedTimeSlot,
+    isLoading,
+    errorMessage,
+  ];
 }

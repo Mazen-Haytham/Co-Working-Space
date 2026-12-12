@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../data/models/time_slot.dart';
 import '../data/repositories/time_slot_repository.dart';
 import 'time_slot_state.dart';
@@ -23,10 +24,39 @@ class TimeSlotCubit extends Cubit<TimeSlotState> {
       final timeSlots = await _timeSlotRepository.fetchAll();
       emit(state.copyWith(isLoading: false, timeSlots: timeSlots));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load time slots. Please try again.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load time slots. Please try again.',
+        ),
+      );
+    }
+  }
+
+  /// Loads existing time slots, seeding the defaults only when the collection
+  /// is empty.
+  Future<void> ensureDefaultTimeSlots() async {
+    emit(state.copyWith(isLoading: true, clearError: true));
+    try {
+      var timeSlots = await _timeSlotRepository.fetchAll();
+      if (timeSlots.isEmpty) {
+        await _timeSlotRepository.seedDefaultTimeSlots();
+        timeSlots = await _timeSlotRepository.fetchAll();
+      }
+      emit(
+        state.copyWith(
+          isLoading: false,
+          timeSlots: timeSlots,
+          clearError: true,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load default time slots. Please try again.',
+        ),
+      );
     }
   }
 
@@ -37,10 +67,12 @@ class TimeSlotCubit extends Cubit<TimeSlotState> {
       final timeSlot = await _timeSlotRepository.fetchById(id);
       emit(state.copyWith(isLoading: false, selectedTimeSlot: timeSlot));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to load time slot details.',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to load time slot details.',
+        ),
+      );
     }
   }
 
@@ -60,13 +92,16 @@ class TimeSlotCubit extends Cubit<TimeSlotState> {
         label: timeSlot.label,
       );
 
-      final updatedList = List<TimeSlot>.from(state.timeSlots)..add(createdSlot);
+      final updatedList = List<TimeSlot>.from(state.timeSlots)
+        ..add(createdSlot);
       emit(state.copyWith(isLoading: false, timeSlots: updatedList));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to create time slot: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to create time slot: $e',
+        ),
+      );
     }
   }
 
@@ -84,16 +119,20 @@ class TimeSlotCubit extends Cubit<TimeSlotState> {
           ? timeSlot
           : state.selectedTimeSlot;
 
-      emit(state.copyWith(
-        isLoading: false,
-        timeSlots: updatedList,
-        selectedTimeSlot: updatedSelected,
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          timeSlots: updatedList,
+          selectedTimeSlot: updatedSelected,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to update time slot: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to update time slot: $e',
+        ),
+      );
     }
   }
 
@@ -103,14 +142,17 @@ class TimeSlotCubit extends Cubit<TimeSlotState> {
     try {
       await _timeSlotRepository.delete(id);
 
-      final updatedList =
-          state.timeSlots.where((slot) => slot.id != id).toList();
+      final updatedList = state.timeSlots
+          .where((slot) => slot.id != id)
+          .toList();
       emit(state.copyWith(isLoading: false, timeSlots: updatedList));
     } catch (e) {
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: 'Failed to delete time slot: $e',
-      ));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: 'Failed to delete time slot: $e',
+        ),
+      );
     }
   }
 }
