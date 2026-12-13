@@ -21,11 +21,7 @@ Future<void> main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => CategoryCubit(CategoryRepository())),
-        BlocProvider(
-          create: (_) => VenueCubit(
-            VenueRepository(cloudinaryService: CloudinaryService()),
-          ),
-        ),
+        BlocProvider(create: (_) => VenueCubit(VenueRepository())),
         BlocProvider(create: (_) => RoomCubit(roomRepository)),
         BlocProvider(create: (_) => TimeSlotCubit(TimeSlotRepository())),
         BlocProvider(
