@@ -72,10 +72,6 @@ firestore-debug.log*
 ui-debug.log*
 .env
 .env.*
-**/google-services.json
-**/GoogleService-Info.plist
-**/firebase_options.dart
-**/firebase.json
 
 # Security, Keystores & Secrets
 *serviceAccount*.json
