@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:coworking_core/coworking_core.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app/route_args.dart';
+import '../../../../core/services/fcm_sender_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../shared/widgets/state_views.dart';
 import '../widgets/date_pill.dart';
@@ -39,7 +41,9 @@ class _BookingView extends StatefulWidget {
 class _BookingViewState extends State<_BookingView> {
   late int _guests;
   late DateTime _selectedDate;
+  late final FcmSenderService _fcmSender;
   String? _selectedSlotId;
+  String? _submittedSlotId;
   bool _awaitingBookingResult = false;
 
   int get _maxGuests => math.max(1, math.min(6, widget.args.room.seatsNumber));
@@ -51,6 +55,7 @@ class _BookingViewState extends State<_BookingView> {
     super.initState();
     _guests = 1;
     _selectedDate = _dateOnly(DateTime.now());
+    _fcmSender = FcmSenderService();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -93,6 +98,7 @@ class _BookingViewState extends State<_BookingView> {
     final slotId = _selectedSlotId;
     if (slotId == null || _awaitingBookingResult) return;
 
+    _submittedSlotId = slotId;
     setState(() => _awaitingBookingResult = true);
     context.read<BookingCubit>().createBooking(
       venueId: widget.args.venue.id,
@@ -100,6 +106,27 @@ class _BookingViewState extends State<_BookingView> {
       bookingDate: _selectedDate,
       timeSlotId: slotId,
       seatsBooked: _guests,
+    );
+  }
+
+  void _notifyVendor() {
+    final slotId = _submittedSlotId;
+    _submittedSlotId = null;
+    if (slotId == null) return;
+
+    final timeSlots = context.read<TimeSlotCubit>().state.timeSlots;
+    final matchedSlot = timeSlots.where((s) => s.id == slotId).firstOrNull;
+    final slotLabel = matchedSlot?.label ?? slotId;
+
+    unawaited(
+      _fcmSender.notifyNewBooking(
+        venueId: widget.args.venue.id,
+        roomName: widget.args.room.name,
+        venueName: widget.args.venue.name,
+        dateLabel: DatePill.formatDisplayDate(_selectedDate),
+        slotLabel: slotLabel,
+        guests: _guests,
+      ),
     );
   }
 
@@ -149,6 +176,7 @@ class _BookingViewState extends State<_BookingView> {
             setState(() => _awaitingBookingResult = false);
 
             if (bookingState.errorMessage != null) {
+              _submittedSlotId = null;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(bookingState.errorMessage!),
@@ -157,6 +185,7 @@ class _BookingViewState extends State<_BookingView> {
               );
               _watchAvailability();
             } else {
+              _notifyVendor();
               _showSuccessDialog();
             }
           },
