@@ -37,6 +37,9 @@ dependencies:
   equatable: ^2.0.5
   firebase_core: ^5.2.0
   firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  googleapis_auth: ^2.4.0
+  http: ^1.6.0
   google_fonts: ^6.2.1
 
   # The following adds the Cupertino Icons font to your application.
@@ -64,6 +67,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/firebase/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

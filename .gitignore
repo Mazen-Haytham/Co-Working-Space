@@ -48,6 +48,7 @@ app.*.map.json
 **/android/app/release
 **/.gradle/
 **/.cxx/
+**/.kotlin/
 **/android/captures/
 **/GeneratedPluginRegistrant.java
 
@@ -77,6 +78,7 @@ ui-debug.log*
 *serviceAccount*.json
 *service-account*.json
 *firebase-adminsdk*.json
+**/assets/firebase/*.json
 *.jks
 *.keystore
 key.properties
