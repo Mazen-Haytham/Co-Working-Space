@@ -3,33 +3,44 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Application theme configuration using a flat style, 12px border radius,
-/// no gradients, and Plus Jakarta Sans typography.
+/// Application theme: flat surfaces, radius 12 for inputs/buttons, fully
+/// rounded pills, Plus Jakarta Sans typography.
 abstract final class AppTheme {
   static const double borderRadius = 12;
 
+  /// Soft shadow used by date pill and free time-slot chips (from the figures).
+  static const List<BoxShadow> softShadow = [
+    BoxShadow(color: Color(0x14233A7B), blurRadius: 10, offset: Offset(0, 3)),
+  ];
+
+  /// Stronger shadow for the selected time-slot chip.
+  static const List<BoxShadow> strongShadow = [
+    BoxShadow(color: Color(0x33233A7B), blurRadius: 14, offset: Offset(0, 5)),
+  ];
+
   static ThemeData get light {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.lagoon,
+      seedColor: AppColors.primary,
       brightness: Brightness.light,
-      primary: AppColors.lagoon,
-      onPrimary: AppColors.white,
-      secondary: AppColors.apricot,
+      primary: AppColors.primary,
+      onPrimary: AppColors.surface,
+      secondary: AppColors.periwinkle,
       onSecondary: AppColors.ink,
-      surface: AppColors.white,
+      surface: AppColors.surface,
       onSurface: AppColors.ink,
-      error: AppColors.brick,
-      onError: AppColors.white,
-      outline: AppColors.sageLine,
+      error: AppColors.error,
+      onError: AppColors.surface,
+      outline: AppColors.border,
     );
 
     final radius = BorderRadius.circular(borderRadius);
     final roundedShape = RoundedRectangleBorder(borderRadius: radius);
 
-    final baseTextTheme = ThemeData.light().textTheme;
-    final jakartaBase = GoogleFonts.plusJakartaSansTextTheme(baseTextTheme)
-        .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
+    final jakartaBase = GoogleFonts.plusJakartaSansTextTheme(
+      ThemeData.light().textTheme,
+    ).apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
 
+    // Type scale: 32 / 24 / 18 / 16 / 14 / 12.
     final textTheme = jakartaBase.copyWith(
       displaySmall: GoogleFonts.plusJakartaSans(
         fontSize: 32,
@@ -58,7 +69,7 @@ abstract final class AppTheme {
       bodyMedium: GoogleFonts.plusJakartaSans(
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        color: AppColors.mossGrey,
+        color: AppColors.muted,
         height: 1.45,
       ),
       labelLarge: GoogleFonts.plusJakartaSans(
@@ -66,10 +77,11 @@ abstract final class AppTheme {
         fontWeight: FontWeight.w600,
         color: AppColors.ink,
       ),
+      // Small section labels ("Guests", "Date", "Time").
       bodySmall: GoogleFonts.plusJakartaSans(
         fontSize: 12,
         fontWeight: FontWeight.w500,
-        color: AppColors.mossGrey,
+        color: AppColors.muted,
         height: 1.35,
       ),
     );
@@ -84,10 +96,10 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.cream,
+      scaffoldBackgroundColor: AppColors.background,
       textTheme: textTheme,
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.cream,
+        backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -96,32 +108,34 @@ abstract final class AppTheme {
         titleTextStyle: textTheme.titleLarge,
       ),
       cardTheme: CardThemeData(
-        color: AppColors.white,
+        color: AppColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: const BorderSide(color: AppColors.sageLine),
+          side: const BorderSide(color: AppColors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.white,
-        hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.mossGrey),
+        fillColor: AppColors.surface,
+        hintStyle: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
-        border: outlineBorder(AppColors.sageLine),
-        enabledBorder: outlineBorder(AppColors.sageLine),
-        focusedBorder: outlineBorder(AppColors.lagoon, width: 2),
-        errorBorder: outlineBorder(AppColors.brick),
-        focusedErrorBorder: outlineBorder(AppColors.brick, width: 2),
+        border: outlineBorder(AppColors.border),
+        enabledBorder: outlineBorder(AppColors.border),
+        focusedBorder: outlineBorder(AppColors.primary, width: 2),
+        errorBorder: outlineBorder(AppColors.error),
+        focusedErrorBorder: outlineBorder(AppColors.error, width: 2),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.lagoon,
-          foregroundColor: AppColors.white,
+          backgroundColor: AppColors.primary,
+          foregroundColor: AppColors.surface,
+          disabledBackgroundColor: AppColors.border,
+          disabledForegroundColor: AppColors.muted,
           minimumSize: const Size(0, 52),
           shape: roundedShape,
           elevation: 0,
@@ -133,10 +147,10 @@ abstract final class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.deepSpruce,
+          foregroundColor: AppColors.ink,
           minimumSize: const Size(0, 52),
           shape: roundedShape,
-          side: const BorderSide(color: AppColors.sageLine),
+          side: const BorderSide(color: AppColors.border),
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -145,7 +159,7 @@ abstract final class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.lagoon,
+          foregroundColor: AppColors.primary,
           textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -153,7 +167,7 @@ abstract final class AppTheme {
         ),
       ),
       dividerTheme: const DividerThemeData(
-        color: AppColors.sageLine,
+        color: AppColors.border,
         thickness: 1,
       ),
     );

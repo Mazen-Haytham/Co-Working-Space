@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../home/presentation/screens/home_screen.dart';
 import '../../logic/auth_cubit.dart';
 import '../../logic/auth_state.dart';
 import 'complete_profile_screen.dart';
@@ -90,60 +91,8 @@ class _AuthenticatedGateState extends State<_AuthenticatedGate> {
           );
         }
 
-        return _HomePlaceholder(email: widget.email);
+        return const HomeScreen();
       },
-    );
-  }
-}
-
-class _HomePlaceholder extends StatelessWidget {
-  final String? email;
-
-  const _HomePlaceholder({this.email});
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(title: const Text('Co-Working Space')),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('Signed in', style: textTheme.headlineMedium),
-              if (email != null && email!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Text(
-                  email!,
-                  style: textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-              const SizedBox(height: 24),
-              BlocBuilder<AuthCubit, AuthState>(
-                buildWhen: (prev, curr) => prev.isLoading != curr.isLoading,
-                builder: (context, state) {
-                  return OutlinedButton(
-                    onPressed: state.isLoading
-                        ? null
-                        : () => context.read<AuthCubit>().signOut(),
-                    child: state.isLoading
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Sign out'),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

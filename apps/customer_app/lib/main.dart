@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'app/router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/repositories/auth_repository.dart';
 import 'features/auth/logic/auth_cubit.dart';
@@ -51,6 +52,8 @@ class MyApp extends StatelessWidget {
       title: 'Co-Working Space',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      navigatorKey: AppRouter.navigatorKey,
+      onGenerateRoute: AppRouter.onGenerateRoute,
       home: const AuthGate(),
     );
   }
