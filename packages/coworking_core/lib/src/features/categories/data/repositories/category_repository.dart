@@ -64,8 +64,43 @@ class CategoryRepository {
   // DELETE
   // ---------------------------------------------------------------------------
 
-  /// Deletes a category document from Firestore by its ID.
+  /// Deletes a category document along with all related venues and their rooms.
   Future<void> delete(String id) async {
-    await _col.doc(id).delete();
+    final firestore = _col.firestore;
+    final venuesSnap = await firestore
+        .collection('venues')
+        .where('categoryId', isEqualTo: id)
+        .get();
+
+    final refsToDelete = <DocumentReference<Map<String, dynamic>>>[];
+
+    for (final venueDoc in venuesSnap.docs) {
+      final roomsSnap = await firestore
+          .collection('rooms')
+          .where('venueId', isEqualTo: venueDoc.id)
+          .get();
+      for (final roomDoc in roomsSnap.docs) {
+        refsToDelete.add(roomDoc.reference);
+      }
+      refsToDelete.add(venueDoc.reference);
+    }
+
+    refsToDelete.add(_col.doc(id));
+    await _deleteRefsInBatches(firestore, refsToDelete);
+  }
+
+  Future<void> _deleteRefsInBatches(
+    FirebaseFirestore firestore,
+    List<DocumentReference<Map<String, dynamic>>> refs,
+  ) async {
+    const batchLimit = 500;
+    for (var i = 0; i < refs.length; i += batchLimit) {
+      final end = (i + batchLimit < refs.length) ? i + batchLimit : refs.length;
+      final batch = firestore.batch();
+      for (final ref in refs.sublist(i, end)) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
   }
 }
