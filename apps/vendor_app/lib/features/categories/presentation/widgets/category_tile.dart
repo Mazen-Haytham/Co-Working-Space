@@ -26,7 +26,7 @@ class CategoryTile extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text('Remove ${category.name}?'),
         content: const Text(
-          'This removes the category from your workspace list.',
+          'This removes the category and permanently deletes all venues and rooms inside it.',
         ),
         actions: [
           TextButton(
